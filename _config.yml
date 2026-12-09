@@ -31,9 +31,16 @@ linkedin_username: company/cyberbits-labs
 telegram_username: cyberbits_labs
 
 # Build settings
-theme: minima
 plugins:
   - jekyll-feed
+  - jekyll-seo-tag
+
+exclude:
+  - start.sh
+  - test.sh
+
+sass:
+  sourcemap: development # no main.css.map on the live site
 
 collections:
   posts:

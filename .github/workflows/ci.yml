@@ -4,9 +4,14 @@ on:
   push:
     branches: [gh-pages]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -14,14 +19,32 @@ jobs:
     env:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
+      JEKYLL_ENV: production
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: "4.0"
           bundler-cache: true
       - name: Build site
-        run: bundle exec jekyll build --config _config.yml,_config.developement.yml
+        run: bundle exec jekyll build
       - name: Check internal links
         # External links are skipped so a flaky third-party site can't block merges.
         run: bundle exec htmlproofer _site --disable-external --no-enforce-https
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
+        uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
