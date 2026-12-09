@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [gh-pages]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Build site
+        run: bundle exec jekyll build --config _config.yml,_config.developement.yml
+      - name: Check internal links
+        # External links are skipped so a flaky third-party site can't block merges.
+        run: bundle exec htmlproofer _site --disable-external --no-enforce-https
