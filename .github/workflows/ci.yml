@@ -5,6 +5,9 @@ on:
     branches: [gh-pages]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Rebuild on 1 January so the footer's copyright year ({{ site.time }}) rolls over.
+    - cron: "0 0 1 1 *"
 
 permissions:
   contents: read
